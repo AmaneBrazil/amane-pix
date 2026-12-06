@@ -8,7 +8,7 @@ pub fn create() -> Application {
 
 pub fn configure() -> ApplicationBuilder {
     crate::configure()
-        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .for_testing(env!("CARGO_MANIFEST_DIR").replace('\\', "/"))
         .with_envs([
             ("APP_ENV", "testing"),
             ("APP_DEBUG", "true"),
