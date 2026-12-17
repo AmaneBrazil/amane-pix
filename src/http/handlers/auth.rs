@@ -18,10 +18,7 @@ pub struct Login {
     remember: bool,
 }
 
-pub async fn login(
-    auth: Auth<User>,
-    Valid(form): Valid<Login>,
-) -> laravel::Result<Redirect> {
+pub async fn login(auth: Auth<User>, Valid(form): Valid<Login>) -> laravel::Result<Redirect> {
     auth.attempt(&form.email, &form.password)
         .remember(form.remember)
         .await?;
@@ -29,9 +26,7 @@ pub async fn login(
     Ok(Redirect::to("/"))
 }
 
-pub async fn logout(
-    auth: Auth<User>,
-) -> laravel::Result<Redirect> {
+pub async fn logout(auth: Auth<User>) -> laravel::Result<Redirect> {
     auth.logout().await?;
 
     Ok(Redirect::to("/"))

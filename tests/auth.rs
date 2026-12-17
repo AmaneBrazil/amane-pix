@@ -16,10 +16,7 @@ async fn user_should_login_and_logout_successfully(app: Application) -> laravel:
 
     let login_response = app
         .post(LOGIN_URL)
-        .form([
-            ("email", "amane@example.com"),
-            ("password", "SenhaForte123")
-        ])
+        .form([("email", "amane@example.com"), ("password", "SenhaForte123")])
         .await;
 
     login_response.assert_redirect_to("/");
@@ -41,12 +38,8 @@ async fn user_cannot_login_with_wrong_password(app: Application) -> laravel::Res
     })
     .await?;
 
-    app
-        .post(LOGIN_URL)
-        .form([
-            ("email", "amane@example.com"),
-            ("password", "SenhaErrada123")
-        ])
+    app.post(LOGIN_URL)
+        .form([("email", "amane@example.com"), ("password", "SenhaErrada123")])
         .await
         .assert_invalid(&["email"]); // O auth.attempt retorna sempre erro no campo de e-mail por segurança, ocultar aonde um invasor pode estar errando é filosofia comum de segurança da informação
 
@@ -54,9 +47,7 @@ async fn user_cannot_login_with_wrong_password(app: Application) -> laravel::Res
 }
 
 #[laravel::test]
-async fn user_cannot_login_with_unknown_email(
-    app: Application,
-) {
+async fn user_cannot_login_with_unknown_email(app: Application) {
     app.post(LOGIN_URL)
         .form([
             ("email", "inexistente@example.com"),
@@ -77,10 +68,7 @@ async fn user_should_login_and_access_dashboard_successfully(app: Application) -
 
     let login_response = app
         .post(LOGIN_URL)
-        .form([
-            ("email", "amane@example.com"),
-            ("password", "SenhaForte123")
-        ])
+        .form([("email", "amane@example.com"), ("password", "SenhaForte123")])
         .await;
 
     login_response.assert_redirect();
@@ -104,10 +92,7 @@ async fn user_cannot_access_dashboard_after_logout(app: Application) -> laravel:
 
     let login_response = app
         .post(LOGIN_URL)
-        .form([
-            ("email", "amane@example.com"),
-            ("password", "SenhaForte123")
-        ])
+        .form([("email", "amane@example.com"), ("password", "SenhaForte123")])
         .await;
 
     login_response.assert_redirect_to("/");

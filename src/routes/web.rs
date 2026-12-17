@@ -1,8 +1,8 @@
 use laravel::auth::Authenticate;
 use laravel::prelude::*;
 
-use crate::http::handlers::{welcome, auth};
 use crate::http::handlers::dashboard;
+use crate::http::handlers::{auth, welcome};
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);

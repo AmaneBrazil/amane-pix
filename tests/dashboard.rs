@@ -4,9 +4,7 @@ use laravel::testing::prelude::*;
 
 #[laravel::test]
 async fn guest_cannot_access_dashboard(app: Application) {
-    app.get("/dashboard")
-        .await
-        .assert_unauthorized();
+    app.get("/dashboard").await.assert_unauthorized();
 }
 
 #[laravel::test]

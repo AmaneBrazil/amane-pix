@@ -29,7 +29,8 @@ async fn user_can_register(app: Application) {
             "email": "amane@example.com",
             "name": "Amane"
         }),
-    ).await;    
+    )
+    .await;
 }
 
 #[laravel::test]
@@ -41,15 +42,9 @@ async fn user_cannot_register_with_duplicate_email(app: Application) {
         "password_confirmation": "SenhaForte123!"
     });
 
-    app.post(REGISTER_URL)
-        .json(payload.clone())
-        .await
-        .assert_created();
+    app.post(REGISTER_URL).json(payload.clone()).await.assert_created();
 
-    app.post(REGISTER_URL)
-        .json(payload)
-        .await
-        .assert_invalid(&["email"]);
+    app.post(REGISTER_URL).json(payload).await.assert_invalid(&["email"]);
 
     app.assert_database_count("users", 1).await;
 }
@@ -85,9 +80,7 @@ async fn registration_requires_password_confirmation(app: Application) {
 }
 
 #[laravel::test]
-async fn registration_stores_a_valid_password_hash(
-    app: Application,
-) -> laravel::Result<()> {
+async fn registration_stores_a_valid_password_hash(app: Application) -> laravel::Result<()> {
     let password = "SenhaForte123!";
 
     app.post(REGISTER_URL)
