@@ -1,0 +1,38 @@
+use app::http::handlers::dashboard;
+use app::models::User;
+use laravel::auth::VerificationEmail;
+use laravel::mail;
+use laravel::model::create;
+use laravel::testing::prelude::*;
+
+#[laravel::test]
+async fn user_can_verify_email(app: Application) -> laravel::Result<()> {
+    let mail = mail::fake();
+
+    let user = create!(User {
+        name: "Testador",
+        email: "teste@teste.com",
+        password: "SenhaDoTester123"
+    })
+    .await?;
+
+    app.post("/verify-email").acting_as(&user).await.assert_redirect();
+
+    let emails = mail.queued::<VerificationEmail>();
+
+    assert_eq!(emails.len(), 1);
+
+    let text = emails[0].text().unwrap();
+
+    let link = text
+        .split_whitespace()
+        .find(|word| word.starts_with("http://localhost:8000/verify-email/"))
+        .expect("Link de verificação não encontrado");
+
+    app.get(link)
+        .acting_as(&user)
+        .await
+        .assert_redirect_to_route(dashboard::show, ());
+
+    Ok(())
+}

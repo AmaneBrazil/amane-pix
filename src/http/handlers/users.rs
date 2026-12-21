@@ -1,7 +1,7 @@
+use laravel::auth::{Auth, EmailVerification};
 use laravel::hash::Password;
 use laravel::model::create;
 use laravel::prelude::*;
-use serde_json::json;
 
 use crate::models::User;
 
@@ -19,8 +19,10 @@ pub struct Register {
     pub password: Password,
 }
 pub async fn register(
+    auth: Auth<User>,
+    verification: EmailVerification<User>,
     Valid(input): Valid<Register>,
-) -> laravel::Result<(laravel::axum::http::StatusCode, Json<serde_json::Value>)> {
+) -> laravel::Result<Redirect> {
     let user = create!(User {
         name: &input.name,
         email: &input.email,
@@ -28,15 +30,9 @@ pub async fn register(
     })
     .await?;
 
-    Ok((
-        laravel::axum::http::StatusCode::CREATED,
-        Json(json!({
-            "message": "Usuário cadastrado com sucesso!",
-            "user": {
-                "id": user.id,
-                "name": user.name,
-                "email": user.email
-            }
-        })),
-    ))
+    auth.login(&user).await?;
+
+    verification.send_link(&user).await?;
+
+    Ok(Redirect::to("/verify-email"))
 }

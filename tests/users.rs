@@ -1,7 +1,7 @@
 use app::models::User;
 use laravel::testing::prelude::*;
 
-const REGISTER_URL: &str = "/api/v1/register";
+const REGISTER_URL: &str = "/register";
 
 #[laravel::test]
 async fn user_can_register(app: Application) {
