@@ -23,9 +23,7 @@ pub fn routes(route: &mut Router) {
             .middleware(Throttle::new(Limit::per_minute(6)).bucket("verification-verify"));
     });
 
-    route
-        .middleware((Authenticate, RequireVerifiedEmail))
-        .group(|route| {
+    route.middleware((Authenticate, RequireVerifiedEmail)).group(|route| {
         route.get("/dashboard", dashboard::show);
     });
 
