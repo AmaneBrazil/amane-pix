@@ -24,8 +24,7 @@ pub fn routes(route: &mut Router) {
     });
 
     route
-        .middleware(Authenticate)
-        .middleware(RequireVerifiedEmail)
+        .middleware((Authenticate, RequireVerifiedEmail))
         .group(|route| {
         route.get("/dashboard", dashboard::show);
     });

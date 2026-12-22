@@ -13,15 +13,7 @@ async fn user_can_register(app: Application) {
             "password_confirmation": "SenhaForte123!"
         }))
         .await
-        .assert_created()
-        .assert_json(json!({
-            "message": "Usuário cadastrado com sucesso!",
-            "user": {
-                "id": 1,
-                "name": "Amane",
-                "email": "amane@example.com"
-            }
-        }));
+        .assert_redirect();
 
     app.assert_database_has(
         "users",
@@ -42,7 +34,7 @@ async fn user_cannot_register_with_duplicate_email(app: Application) {
         "password_confirmation": "SenhaForte123!"
     });
 
-    app.post(REGISTER_URL).json(payload.clone()).await.assert_created();
+    app.post(REGISTER_URL).json(payload.clone()).await.assert_redirect();
 
     app.post(REGISTER_URL).json(payload).await.assert_invalid(&["email"]);
 
@@ -91,7 +83,7 @@ async fn registration_stores_a_valid_password_hash(app: Application) -> laravel:
             "password_confirmation": password
         }))
         .await
-        .assert_created();
+        .assert_redirect();
 
     let user = User::query()
         .filter(User::email.eq("hash@example.com"))

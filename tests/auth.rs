@@ -62,7 +62,8 @@ async fn user_should_login_and_access_dashboard_successfully(app: Application) -
     create!(User {
         name: "Amane",
         email: "amane@example.com",
-        password: "SenhaForte123"
+        password: "SenhaForte123",
+        email_verified_at: Some(laravel::now().timestamp()),
     })
     .await?;
 

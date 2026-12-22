@@ -16,11 +16,13 @@ async fn user_can_verify_email(app: Application) -> laravel::Result<()> {
     })
     .await?;
 
+    assert!(user.email_verified_at.is_none(), "O usuário não deveria estar verificado inicialmente");
+
     app.post("/verify-email").acting_as(&user).await.assert_redirect();
 
     let emails = mail.queued::<VerificationEmail>();
 
-    assert_eq!(emails.len(), 1);
+    assert_eq!(emails.len(), 1, "Esperava-se que um e-mail de verificação fosse enviado");
 
     let text = emails[0].text().unwrap();
 
@@ -33,6 +35,13 @@ async fn user_can_verify_email(app: Application) -> laravel::Result<()> {
         .acting_as(&user)
         .await
         .assert_redirect_to_route(dashboard::show, ());
+
+    let verified_user = User::query()
+        .filter(User::email.eq("teste@teste.com"))
+        .first_or_fail()
+        .await?;
+
+    assert!(verified_user.email_verified_at.is_some(), "O usuário não foi verificado");
 
     Ok(())
 }

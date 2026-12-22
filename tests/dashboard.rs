@@ -12,7 +12,8 @@ async fn authenticated_user_can_access_dashboard(app: Application) -> laravel::R
     let user = create!(User {
         name: "Amane",
         email: "amane@example.com",
-        password: "SenhaForte123"
+        password: "SenhaForte123",
+        email_verified_at: Some(laravel::now().timestamp()),
     })
     .await?;
 
