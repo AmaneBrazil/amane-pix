@@ -1,9 +1,11 @@
 use laravel::auth::{Auth, EmailVerification};
 use laravel::hash::Password;
 use laravel::model::create;
-use laravel::prelude::*;
+use laravel::{db, prelude::*};
 
 use crate::models::User;
+
+use crate::services::wallet_service;
 
 #[laravel::input]
 #[validate(anyone)]
@@ -23,10 +25,17 @@ pub async fn register(
     verification: EmailVerification<User>,
     Valid(input): Valid<Register>,
 ) -> laravel::Result<Redirect> {
-    let user = create!(User {
-        name: &input.name,
-        email: &input.email,
-        password: &input.password
+    let user = db::transaction(async |_| {
+        let new_user = create!(User {
+            name: &input.name,
+            email: &input.email,
+            password: &input.password
+        })
+        .await?;
+
+        wallet_service::ensure_for_user(new_user.id).await?;
+
+        Ok(new_user)
     })
     .await?;
 

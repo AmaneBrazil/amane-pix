@@ -3,6 +3,10 @@ use laravel::model::create;
 
 use crate::models::User;
 
+mod wallets;
+
+pub use wallets::wallets;
+
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {
     // User::factory().count(10).create().await?;
